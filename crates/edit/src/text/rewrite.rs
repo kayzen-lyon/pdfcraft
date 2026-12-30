@@ -389,7 +389,12 @@ fn choose_rewrite_path(
             || !pdfcraft_fonts::embedding::matching_faces(&block.base_font).is_empty()
     });
     let has_multiple_runs = block.rows.iter().any(|row| row.len() > 1)
-        || members.iter().any(|line| line.font != first.font || line.size != first.size || line.color != first.color);
+        || members.iter().any(|line| {
+            line.font != first.font
+                || line.size != first.size
+                || line.color != first.color
+                || (line.origin.state.scale - first.origin.state.scale).abs() > 1e-6
+        });
     let source_requires_styled_path =
         has_special_text || registered_face || text.is_some_and(|draft| source_program_completes(doc, fonts, first, draft)) || has_multiple_runs;
     let explicit_styled_text = !style.ranges.is_empty() || style.resource.is_some();

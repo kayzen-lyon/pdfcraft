@@ -431,8 +431,10 @@ fn group_layout(lines: &[TextLine], mixed: bool) -> Vec<TextBlock> {
                 && (!mixed || !(invisible(prev) || invisible(first)))
                 && (mixed || same_style(prev, first))
                 && same_plane(prev, first)
-                // The rewrite sets every row in the first one's horizontal scale.
-                && (prev.origin.state.scale - first.origin.state.scale).abs() < 1e-6
+                // A row rewritten on its own is stretched a little to keep its drawn width, which
+                // must not cut it from its neighbours: rows of unlike scale take the styled path,
+                // which keeps each run's own (see `choose_rewrite_path`).
+                && (prev.origin.state.scale - first.origin.state.scale).abs() <= 0.1 * prev.origin.state.scale.abs().min(first.origin.state.scale.abs()) + 1e-6
                 && aligned
                 && super::super::row_style::compatible(prev_row, row, lines)
                 && gap > first.size.min(prev.size) * 0.8
